@@ -135,7 +135,7 @@ function TaskEditor({ initial, cfg, id }: { initial: Task; cfg: TaskConfig; id: 
     setSaving(true);
     setError(null);
     try {
-      const { data, mensaje } = await api<{ data: Task; mensaje: string }>(taskPath(task.id), {
+      const { data } = await api<{ data: Task }>(taskPath(task.id), {
         method: 'PUT',
         body: {
           titulo: form.titulo,
@@ -156,7 +156,6 @@ function TaskEditor({ initial, cfg, id }: { initial: Task; cfg: TaskConfig; id: 
       setTask(data);
       setForm(toForm(data));
       if (data.id !== id) router.setParams({ id: data.id });
-      Alert.alert('Guardada', mensaje);
       router.back();
     } catch (e) {
       setError(
@@ -172,7 +171,7 @@ function TaskEditor({ initial, cfg, id }: { initial: Task; cfg: TaskConfig; id: 
   };
 
   const remove = () =>
-    Alert.alert('Borrar tarea', `¿Borrar «${task.titulo}»? Queda 30 días en .stversions del homelab.`, [
+    Alert.alert('Borrar tarea', `¿Borrar «${task.titulo}»? Syncthing guarda una copia 30 días en .stversions.`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',
