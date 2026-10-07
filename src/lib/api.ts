@@ -143,3 +143,80 @@ export async function request<T>(
 
   return json as T;
 }
+
+// ── Tareas (notas del vault de Obsidian; ver bakman TaskRepository) ──────────
+
+export type TaskEstado = 'inbox' | 'pendiente' | 'en-curso' | 'bloqueada' | 'hecha' | 'cancelada';
+export type TaskVista = 'tablero' | 'lista' | 'agenda' | 'inbox' | 'recurrentes' | 'hechas';
+
+export interface Subtask {
+  indice: number;
+  texto: string;
+  hecha: boolean;
+}
+
+export interface Task {
+  id: string;
+  titulo: string;
+  estado: TaskEstado;
+  cerrada: boolean;
+  prioridad: 'alta' | 'media' | 'baja' | null;
+  area: string | null;
+  area_label: string | null;
+  seccion: string | null;
+  proyecto: string | null;
+  proyecto_label: string | null;
+  vence: string | null;
+  vencida: boolean;
+  inicio: string | null;
+  pospuesta: boolean;
+  repite: string | null;
+  repite_label: string | null;
+  repite_desde: 'vence' | 'completada';
+  repite_hasta: string | null;
+  veces: number;
+  ultima: string | null;
+  etiquetas: string[];
+  subtareas: Subtask[];
+  progreso: [number, number] | null;
+  creada: string | null;
+  completada: string | null;
+  orden: number | null;
+  cuerpo: string;
+  hash: string;
+  recurrio?: string | null;
+}
+
+export interface TaskConfig {
+  vistas: Record<TaskVista, string>;
+  estados: Record<TaskEstado, string>;
+  prioridades: Record<string, string>;
+  secciones: { key: string; label: string; areas: Record<string, string> }[];
+  areas: Record<string, string>;
+  posponer: { label: string; preset: string }[];
+  dias: Record<string, string>;
+  hoy: string;
+}
+
+export interface TaskListing {
+  data: Task[];
+  meta: {
+    vista: TaskVista;
+    hoy: string;
+    counts: {
+      lista: number;
+      inbox: number;
+      agenda: number;
+      recurrentes: number;
+      vencidas: number;
+      pospuestas: number;
+      secciones: Record<string, number>;
+    };
+    etiquetas: string[];
+    available: boolean;
+    agenda: { key: string; label: string; ids: string[] }[] | null;
+  };
+}
+
+/** El id es el nombre de la nota: puede traer espacios, tildes, paréntesis… */
+export const taskPath = (id: string, suffix = '') => `/tasks/${encodeURIComponent(id)}${suffix}`;

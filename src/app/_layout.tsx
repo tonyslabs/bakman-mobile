@@ -2,6 +2,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -38,6 +39,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="job/[id]" options={{ title: 'Job' }} />
         <Stack.Screen name="run/[id]" options={{ title: 'Log' }} />
+        <Stack.Screen name="task/[id]" options={{ title: 'Tarea' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -45,11 +47,14 @@ function RootStack() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider value={theme}>
-      <SessionProvider>
-        <StatusBar style="light" />
-        <RootStack />
-      </SessionProvider>
-    </ThemeProvider>
+    // Raíz de gestos: la necesita el deslizar de las tareas (ReanimatedSwipeable).
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={theme}>
+        <SessionProvider>
+          <StatusBar style="light" />
+          <RootStack />
+        </SessionProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
