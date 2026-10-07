@@ -41,6 +41,8 @@ export function TaskBoard({
       data={estados}
       keyExtractor={(e) => e}
       snapToInterval={colWidth + Spacing.md}
+      // Una columna por gesto: sin esto el impulso de un swipe rápido salta varias.
+      disableIntervalMomentum
       decelerationRate="fast"
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.columns}
