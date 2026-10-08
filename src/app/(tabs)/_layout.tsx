@@ -28,6 +28,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="graph"
+        options={{
+          title: 'Grafo',
+          tabBarIcon: ({ color, size }) => <Ionicons name="git-network-outline" color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="jobs"
         options={{
           title: 'Monitor',

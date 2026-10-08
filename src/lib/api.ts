@@ -220,3 +220,34 @@ export interface TaskListing {
 
 /** El id es el nombre de la nota: puede traer espacios, tildes, paréntesis… */
 export const taskPath = (id: string, suffix = '') => `/tasks/${encodeURIComponent(id)}${suffix}`;
+
+// ── Grafo del vault de Obsidian (bakman GraphController) ─────────────────────
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: 'note' | 'unresolved' | 'tag';
+  group: string;
+  degree: number;
+  tags: string[];
+}
+
+export interface GraphData {
+  data: { nodes: GraphNode[]; links: { source: string; target: string }[] };
+  meta: { notas: number; links: number; grupos: { group: string; color: string; count: number }[] };
+}
+
+export interface VaultNote {
+  id: string;
+  label: string;
+  group: string;
+  color: string;
+  frontmatter: string | null;
+  content: string;
+  tags: string[];
+  outgoing: { label: string; name: string; target: string | null }[];
+  backlinks: string[];
+  obsidian_url: string;
+}
+
+export const GROUP_LABELS: Record<string, string> = { '/': 'Raíz', '~': 'No resueltas', '#': 'Etiquetas' };
