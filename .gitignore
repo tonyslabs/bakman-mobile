@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# APK generados (se publican como asset de release, no en el repo)
+/release
