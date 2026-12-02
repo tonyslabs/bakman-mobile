@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Colors, Spacing } from '@/constants/theme';
 import type { Run } from '@/lib/api';
 import { bytes, dateTime, duration, relative } from '@/lib/format';

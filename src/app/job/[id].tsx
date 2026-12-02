@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { RunRow } from '@/components/run-row';
 import { Separator } from '@/components/separator';
@@ -15,6 +15,7 @@ import {
   SectionTitle,
   Tag,
 } from '@/components/ui';
+import { Text } from '@/components/text';
 import { Colors, Mono, Radius, Spacing } from '@/constants/theme';
 import type { JobDetail, Paginated, Run } from '@/lib/api';
 import { dateTime, duration, relative, TYPE_LABELS } from '@/lib/format';
@@ -88,9 +89,9 @@ export default function JobScreen() {
       <Card style={styles.card}>
         <View style={styles.tags}>
           <Tag>{TYPE_LABELS[job.type] ?? job.type}</Tag>
-          {job.enabled ? <Tag color={Colors.success}>activo</Tag> : <Tag>desactivado</Tag>}
-          {job.stuck ? <Tag color={Colors.danger}>colgado</Tag> : null}
-          {job.overdue ? <Tag color={Colors.warning}>atrasado</Tag> : null}
+          {job.enabled ? <Tag tone="success">activo</Tag> : <Tag>desactivado</Tag>}
+          {job.stuck ? <Tag tone="orange">colgado</Tag> : null}
+          {job.overdue ? <Tag tone="warning">atrasado</Tag> : null}
         </View>
 
         <Info label="Último run">

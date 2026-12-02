@@ -1,15 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type TextProps,
-  type ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type TextProps, type ViewStyle } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { RunStatus } from '@/lib/api';
 
@@ -32,32 +25,42 @@ export function Muted(props: TextProps) {
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const STATUS: Record<RunStatus, { label: string; color: string; icon: IconName }> = {
-  success: { label: 'Éxito', color: Colors.success, icon: 'checkmark-circle' },
-  failed: { label: 'Falló', color: Colors.danger, icon: 'close-circle' },
-  running: { label: 'Corriendo', color: Colors.info, icon: 'sync-circle' },
-  pending: { label: 'Pendiente', color: Colors.textMuted, icon: 'time' },
-  queued: { label: 'En cola', color: Colors.textMuted, icon: 'time' },
-};
+/** Pastillas de estado como <x-run-status> de la web: glifo + texto, nunca solo color. */
+export const Tones = {
+  success: { fg: '#6ee7b7', bg: 'rgba(16,185,129,0.15)', ring: 'rgba(16,185,129,0.3)' },
+  danger: { fg: '#fca5a5', bg: 'rgba(239,68,68,0.15)', ring: 'rgba(239,68,68,0.3)' },
+  warning: { fg: '#fcd34d', bg: 'rgba(245,158,11,0.15)', ring: 'rgba(245,158,11,0.3)' },
+  orange: { fg: '#fdba74', bg: 'rgba(249,115,22,0.15)', ring: 'rgba(249,115,22,0.3)' },
+  neutral: { fg: '#d4d4d8', bg: 'rgba(39,39,42,0.8)', ring: 'rgba(63,63,70,0.8)' },
+  faint: { fg: '#a1a1aa', bg: 'rgba(39,39,42,0.5)', ring: 'rgba(63,63,70,0.6)' },
+} as const;
 
-/** Siempre ícono + texto, como <x-run-status> en la web. */
-export function RunStatusBadge({ status }: { status: RunStatus | null | undefined }) {
-  if (!status) return <Muted>Sin ejecuciones</Muted>;
-  const s = STATUS[status] ?? STATUS.pending;
+export function Pill({ glyph, label, tone }: { glyph?: string; label: string; tone: keyof typeof Tones }) {
+  const t = Tones[tone];
   return (
-    <View style={styles.badge}>
-      <Ionicons name={s.icon} size={16} color={s.color} />
-      <Text style={[styles.badgeText, { color: s.color }]}>{s.label}</Text>
+    <View style={[styles.pill, { backgroundColor: t.bg, borderColor: t.ring }]}>
+      {glyph ? <Text style={[styles.pillGlyph, { color: t.fg }]}>{glyph}</Text> : null}
+      <Text style={[styles.pillText, { color: t.fg }]}>{label}</Text>
     </View>
   );
 }
 
-export function Tag({ children, color = Colors.textMuted }: { children: ReactNode; color?: string }) {
-  return (
-    <View style={[styles.tag, { borderColor: color }]}>
-      <Text style={[styles.tagText, { color }]}>{children}</Text>
-    </View>
-  );
+const STATUS: Record<RunStatus, { label: string; glyph: string; tone: keyof typeof Tones }> = {
+  success: { label: 'éxito', glyph: '✓', tone: 'success' },
+  failed: { label: 'fallo', glyph: '✕', tone: 'danger' },
+  running: { label: 'corriendo', glyph: '●', tone: 'warning' },
+  pending: { label: 'pendiente', glyph: '○', tone: 'neutral' },
+  queued: { label: 'pendiente', glyph: '○', tone: 'neutral' },
+};
+
+export function RunStatusBadge({ status }: { status: RunStatus | null | undefined }) {
+  if (!status) return <Pill glyph="–" label="nunca corrido" tone="faint" />;
+  const s = STATUS[status] ?? STATUS.pending;
+  return <Pill glyph={s.glyph} label={s.label} tone={s.tone} />;
+}
+
+export function Tag({ children, tone = 'faint' }: { children: string; tone?: keyof typeof Tones }) {
+  return <Pill label={children} tone={tone} />;
 }
 
 export function Stat({
@@ -164,15 +167,22 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xl,
     marginBottom: Spacing.sm,
   },
-  sectionTitle: { color: Colors.text, fontSize: 16, fontWeight: '600' },
+  sectionTitle: { color: Colors.text, fontSize: 15, fontWeight: '600' },
   muted: { color: Colors.textMuted, fontSize: 13 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgeText: { fontSize: 13, fontWeight: '600' },
-  tag: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: 6, paddingVertical: 1 },
-  tagText: { fontSize: 11, fontWeight: '600' },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+  },
+  pillGlyph: { fontSize: 11, fontWeight: '600' },
+  pillText: { fontSize: 12, fontWeight: '500' },
   stat: { flex: 1, minWidth: '45%', gap: 2, padding: Spacing.md },
-  statLabel: { fontSize: 12 },
-  statValue: { color: Colors.text, fontSize: 22, fontWeight: '700' },
+  statLabel: { fontSize: 11, letterSpacing: 0.7, textTransform: 'uppercase' },
+  statValue: { color: Colors.text, fontSize: 22, fontWeight: '600' },
   button: {
     borderRadius: Radius.md,
     paddingVertical: 12,
@@ -181,7 +191,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 46,
   },
-  buttonPrimary: { backgroundColor: Colors.accent },
+  buttonPrimary: { backgroundColor: Colors.accentPressed },
   buttonSecondary: { backgroundColor: Colors.surfaceRaised },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   buttonText: { color: Colors.text, fontSize: 15, fontWeight: '600' },

@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Colors, Spacing } from '@/constants/theme';
 import type { Job } from '@/lib/api';
 import { relative, TYPE_LABELS } from '@/lib/format';
@@ -18,8 +19,8 @@ export function JobRow({ job }: { job: Job }) {
           <Text style={styles.name} numberOfLines={1}>
             {job.name}
           </Text>
-          {job.stuck ? <Tag color={Colors.danger}>colgado</Tag> : null}
-          {job.overdue ? <Tag color={Colors.warning}>atrasado</Tag> : null}
+          {job.stuck ? <Tag tone="orange">colgado</Tag> : null}
+          {job.overdue ? <Tag tone="warning">atrasado</Tag> : null}
           {!job.enabled ? <Tag>desactivado</Tag> : null}
         </View>
         <Muted>

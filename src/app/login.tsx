@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Muted } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Text } from '@/components/text';
+import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { DEFAULT_SERVER, useSession } from '@/lib/session';
 
 export default function Login() {
@@ -32,9 +33,9 @@ export default function Login() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
             <Text style={styles.logo}>
-              bak<Text style={{ color: Colors.accent }}>man</Text>
+              BACKEND<Text style={{ color: Colors.accent }}>·</Text>MANAGER
             </Text>
-            <Muted>Backend manager del homelab</Muted>
+            <Muted>Backups y estado de tus servidores</Muted>
           </View>
 
           <Field
@@ -43,6 +44,7 @@ export default function Login() {
             onChangeText={setServer}
             autoCapitalize="none"
             keyboardType="url"
+            placeholder="http://192.168.1.10:8091"
           />
           <Field
             label="Email"
@@ -70,7 +72,7 @@ export default function Login() {
             disabled={!email || !password || !server}
           />
           <Muted style={styles.hint}>
-            bakman solo responde dentro de la tailnet: activa Tailscale en el teléfono.
+            Si tu servidor solo se ve por VPN (p. ej. Tailscale), actívala en el teléfono.
           </Muted>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { alignItems: 'center', marginBottom: Spacing.xl, gap: Spacing.xs },
-  logo: { color: Colors.text, fontSize: 40, fontWeight: '800', letterSpacing: -1 },
+  logo: { color: Colors.text, fontSize: 30, fontFamily: 'display', letterSpacing: 1 },
   field: { gap: Spacing.xs },
   label: { color: Colors.textMuted, fontSize: 13, fontWeight: '600' },
   input: {
@@ -114,6 +116,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     color: Colors.text,
     fontSize: 16,
+    fontFamily: Fonts.regular,
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
   },

@@ -48,15 +48,3 @@ export const TYPE_LABELS: Record<string, string> = {
   file: 'Archivos',
   system: 'Sistema',
 };
-
-const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-/** "2026-10-07" → "mié 7 oct" (fecha sin hora: se arma a mano para no correrla por zona horaria). */
-export function shortDate(ymd: string | null | undefined, hoy?: string): string {
-  if (!ymd) return '—';
-  if (hoy && ymd === hoy) return 'Hoy';
-  const [y, m, d] = ymd.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  return `${DIAS[date.getDay()]} ${d} ${MESES[m - 1]}`;
-}

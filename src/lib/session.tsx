@@ -4,7 +4,8 @@ import { Platform } from 'react-native';
 import { ApiError, normalizeServer, request, type User } from './api';
 import { getItem, removeItem, setItem } from './storage';
 
-export const DEFAULT_SERVER = 'http://100.76.255.29:8091';
+/** Sin servidor por defecto: cada quien pone el suyo la primera vez (se guarda en el dispositivo). */
+export const DEFAULT_SERVER = '';
 
 const KEYS = { server: 'bakman.server', token: 'bakman.token', user: 'bakman.user' };
 

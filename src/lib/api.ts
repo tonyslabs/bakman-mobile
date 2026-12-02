@@ -58,6 +58,7 @@ export interface Dashboard {
   runs_24h: { success: number; failed: number };
   last_db_backup: Run | null;
   storage: {
+    label: string | null;
     total: number | null;
     free: number | null;
     backups: { bytes: number; files: number };
@@ -124,8 +125,8 @@ export async function request<T>(
       signal: controller.signal,
     });
   } catch {
-    // Casi siempre es Tailscale apagado en el teléfono: bakman solo se ve por la tailnet.
-    throw new ApiError('No se pudo conectar con bakman. ¿Está Tailscale activo?', 0);
+    // Lo habitual: el servidor solo se ve por una VPN (p. ej. Tailscale) que está apagada en el teléfono.
+    throw new ApiError('No se pudo conectar con bakman. Revisa la dirección y la VPN, si usas una.', 0);
   } finally {
     clearTimeout(timer);
   }
@@ -143,111 +144,3 @@ export async function request<T>(
 
   return json as T;
 }
-
-// ── Tareas (notas del vault de Obsidian; ver bakman TaskRepository) ──────────
-
-export type TaskEstado = 'inbox' | 'pendiente' | 'en-curso' | 'bloqueada' | 'hecha' | 'cancelada';
-export type TaskVista = 'tablero' | 'lista' | 'agenda' | 'inbox' | 'recurrentes' | 'hechas';
-
-export interface Subtask {
-  indice: number;
-  texto: string;
-  hecha: boolean;
-}
-
-export interface Task {
-  id: string;
-  titulo: string;
-  estado: TaskEstado;
-  cerrada: boolean;
-  prioridad: 'alta' | 'media' | 'baja' | null;
-  area: string | null;
-  area_label: string | null;
-  seccion: string | null;
-  proyecto: string | null;
-  proyecto_label: string | null;
-  vence: string | null;
-  vencida: boolean;
-  inicio: string | null;
-  pospuesta: boolean;
-  repite: string | null;
-  repite_label: string | null;
-  repite_desde: 'vence' | 'completada';
-  repite_hasta: string | null;
-  veces: number;
-  ultima: string | null;
-  etiquetas: string[];
-  subtareas: Subtask[];
-  progreso: [number, number] | null;
-  creada: string | null;
-  completada: string | null;
-  orden: number | null;
-  cuerpo: string;
-  hash: string;
-  recurrio?: string | null;
-}
-
-export interface TaskConfig {
-  vistas: Record<TaskVista, string>;
-  estados: Record<TaskEstado, string>;
-  prioridades: Record<string, string>;
-  secciones: { key: string; label: string; areas: Record<string, string> }[];
-  areas: Record<string, string>;
-  posponer: { label: string; preset: string }[];
-  dias: Record<string, string>;
-  hoy: string;
-}
-
-export interface TaskListing {
-  data: Task[];
-  meta: {
-    vista: TaskVista;
-    hoy: string;
-    counts: {
-      lista: number;
-      inbox: number;
-      agenda: number;
-      recurrentes: number;
-      vencidas: number;
-      pospuestas: number;
-      secciones: Record<string, number>;
-    };
-    etiquetas: string[];
-    available: boolean;
-    agenda: { key: string; label: string; ids: string[] }[] | null;
-  };
-}
-
-/** El id es el nombre de la nota: puede traer espacios, tildes, paréntesis… */
-export const taskPath = (id: string, suffix = '') => `/tasks/${encodeURIComponent(id)}${suffix}`;
-
-// ── Grafo del vault de Obsidian (bakman GraphController) ─────────────────────
-
-export interface GraphNode {
-  id: string;
-  label: string;
-  type: 'note' | 'unresolved' | 'tag';
-  group: string;
-  degree: number;
-  tags: string[];
-}
-
-export interface GraphData {
-  data: { nodes: GraphNode[]; links: { source: string; target: string }[] };
-  meta: { notas: number; links: number; grupos: { group: string; color: string; count: number }[] };
-}
-
-export interface VaultNote {
-  id: string;
-  label: string;
-  group: string;
-  color: string;
-  frontmatter: string | null;
-  content: string;
-  tags: string[];
-  outgoing: { label: string; name: string; target: string | null }[];
-  backlinks: string[];
-  obsidian_url: string;
-}
-
-export const GROUP_LABELS: Record<string, string> = { '/': 'Raíz', '~': 'No resueltas', '#': 'Etiquetas' };

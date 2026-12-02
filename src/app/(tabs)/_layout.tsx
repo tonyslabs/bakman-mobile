@@ -1,15 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: Colors.surface },
+        headerStyle: { backgroundColor: Colors.background },
         headerTintColor: Colors.text,
-        tabBarStyle: { backgroundColor: Colors.surface, borderTopColor: Colors.border },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: Fonts.display, fontSize: 20 },
+        tabBarStyle: { backgroundColor: Colors.background, borderTopColor: Colors.border },
+        tabBarLabelStyle: { fontFamily: Fonts.medium },
         tabBarActiveTintColor: Colors.accent,
         tabBarInactiveTintColor: Colors.textFaint,
       }}>
@@ -18,20 +21,6 @@ export default function TabsLayout() {
         options={{
           title: 'Dashboard',
           tabBarIcon: ({ color, size }) => <Ionicons name="speedometer-outline" color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: 'Tareas',
-          tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="graph"
-        options={{
-          title: 'Grafo',
-          tabBarIcon: ({ color, size }) => <Ionicons name="git-network-outline" color={color} size={size} />,
         }}
       />
       <Tabs.Screen

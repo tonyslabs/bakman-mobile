@@ -1,7 +1,8 @@
 import Constants from 'expo-constants';
-import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Muted, SectionTitle } from '@/components/ui';
+import { Text } from '@/components/text';
 import { Colors, Spacing } from '@/constants/theme';
 import { useSession } from '@/lib/session';
 

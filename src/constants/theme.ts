@@ -1,12 +1,12 @@
 import { Platform } from 'react-native';
 
-/** Misma paleta que la web de bakman: zinc oscuro con acento rojo. */
+/** Misma paleta que la web de bakman 1.1: fondo casi negro, zinc oscuro y acento rojo. */
 export const Colors = {
-  background: '#09090b',
-  surface: '#18181b',
-  surfaceRaised: '#27272a',
-  border: '#3f3f46',
-  text: '#fafafa',
+  background: '#050507',
+  surface: '#111114',
+  surfaceRaised: '#1c1c20',
+  border: '#27272a',
+  text: '#f4f4f5',
   textMuted: '#a1a1aa',
   textFaint: '#71717a',
   accent: '#ef4444',
@@ -28,3 +28,11 @@ export const Spacing = {
 export const Radius = { sm: 6, md: 10, lg: 14 } as const;
 
 export const Mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
+/** Tipografías de la web: Figtree para texto y Doto (puntos) para títulos y marca. */
+export const Fonts = {
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  display: 'Doto_500Medium',
+} as const;

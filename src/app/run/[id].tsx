@@ -1,8 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 import { ErrorState, InlineError, Loading, Muted } from '@/components/ui';
+import { Text } from '@/components/text';
 import { Colors, Mono, Spacing } from '@/constants/theme';
 import type { RunLog } from '@/lib/api';
 import { bytes } from '@/lib/format';

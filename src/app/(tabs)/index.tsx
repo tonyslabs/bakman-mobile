@@ -1,19 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { RunRow } from '@/components/run-row';
 import { Separator } from '@/components/separator';
-import { Card, ErrorState, InlineError, Loading, Muted, SectionTitle, Stat } from '@/components/ui';
+import { Card, ErrorState, InlineError, Loading, Muted, Pill, SectionTitle, Stat } from '@/components/ui';
+import { Text } from '@/components/text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { Attention, Dashboard } from '@/lib/api';
 import { bytes, dateTime, relative } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
-const ATTENTION: Record<Attention['kind'], { label: string; color: string }> = {
-  failed: { label: 'Falló', color: Colors.danger },
-  stuck: { label: 'Colgado', color: Colors.danger },
-  overdue: { label: 'Atrasado', color: Colors.warning },
+const ATTENTION: Record<
+  Attention['kind'],
+  { label: string; glyph: string; tone: 'danger' | 'orange' | 'warning' }
+> = {
+  failed: { label: 'fallo', glyph: '✕', tone: 'danger' },
+  stuck: { label: 'colgado', glyph: '!', tone: 'orange' },
+  overdue: { label: 'atrasado', glyph: '!', tone: 'warning' },
 };
 
 export default function DashboardScreen() {
@@ -40,16 +44,19 @@ export default function DashboardScreen() {
 
       <View style={styles.grid}>
         <Stat
-          label="Estado general"
-          value={ok ? 'Todo bien' : `${d.attention.length} alerta${d.attention.length === 1 ? '' : 's'}`}
-          color={ok ? Colors.success : Colors.danger}
-          hint={`${d.jobs.enabled}/${d.jobs.total} jobs activos`}
+          label="Estado"
+          value={
+            ok
+              ? 'Todo en orden'
+              : `${d.attention.length} ${d.attention.length === 1 ? 'requiere' : 'requieren'} atención`
+          }
+          color={ok ? Colors.success : Colors.warning}
+          hint={`${d.jobs.enabled} de ${d.jobs.total} jobs activos`}
         />
         <Stat
-          label="Ejecuciones 24 h"
-          value={`${d.runs_24h.success} / ${d.runs_24h.failed}`}
-          hint="éxitos / fallos"
-          color={d.runs_24h.failed ? Colors.warning : undefined}
+          label="Últimas 24 h"
+          value={String(d.runs_24h.success + d.runs_24h.failed)}
+          hint={`${d.runs_24h.success} éxitos · ${d.runs_24h.failed} ${d.runs_24h.failed === 1 ? 'fallo' : 'fallos'}`}
         />
         <Stat
           label="Último backup BD"
@@ -63,22 +70,30 @@ export default function DashboardScreen() {
           }
         />
         <Card style={styles.disk}>
-          <Muted style={{ fontSize: 12 }}>Disco Pi</Muted>
-          <Text style={styles.diskValue}>{usedPct !== null ? `${Math.round(usedPct * 100)}%` : '—'}</Text>
-          <View style={styles.bar}>
-            <View
-              style={[
-                styles.barFill,
-                {
-                  width: `${Math.round((usedPct ?? 0) * 100)}%`,
-                  backgroundColor: (usedPct ?? 0) > 0.85 ? Colors.danger : Colors.accent,
-                },
-              ]}
-            />
-          </View>
-          <Muted numberOfLines={1}>
-            {bytes(used)} de {bytes(d.storage.total)}
-          </Muted>
+          <Muted style={styles.diskLabel}>{d.storage.label ?? 'Disco externo'}</Muted>
+          {usedPct !== null ? (
+            <>
+              <Text style={styles.diskValue}>
+                {Math.round(usedPct * 100)}% <Text style={styles.diskUnit}>usado</Text>
+              </Text>
+              <View style={styles.bar}>
+                <View
+                  style={[
+                    styles.barFill,
+                    {
+                      width: `${Math.round(usedPct * 100)}%`,
+                      backgroundColor: usedPct > 0.85 ? Colors.danger : Colors.accent,
+                    },
+                  ]}
+                />
+              </View>
+              <Muted numberOfLines={1}>
+                {bytes(d.storage.free)} libres de {bytes(d.storage.total)}
+              </Muted>
+            </>
+          ) : (
+            <Text style={[styles.diskValue, { color: Colors.textFaint }]}>Sin montar</Text>
+          )}
         </Card>
       </View>
 
@@ -87,7 +102,7 @@ export default function DashboardScreen() {
         <Card>
           <View style={styles.okRow}>
             <Ionicons name="checkmark-circle" size={18} color={Colors.success} />
-            <Muted>Nada pendiente.</Muted>
+            <Muted>Sin jobs fallidos, atrasados ni colgados.</Muted>
           </View>
         </Card>
       ) : (
@@ -103,9 +118,11 @@ export default function DashboardScreen() {
                 ]}>
                 <View style={styles.attentionTop}>
                   <Text style={styles.attentionJob}>{a.job.name}</Text>
-                  <Text style={[styles.attentionKind, { color: ATTENTION[a.kind].color }]}>
-                    {ATTENTION[a.kind].label}
-                  </Text>
+                  <Pill
+                    glyph={ATTENTION[a.kind].glyph}
+                    label={ATTENTION[a.kind].label}
+                    tone={ATTENTION[a.kind].tone}
+                  />
                 </View>
                 <Muted numberOfLines={3}>{a.text}</Muted>
               </Pressable>
@@ -154,7 +171,7 @@ export default function DashboardScreen() {
         />
         <Stat label="Logs" value={bytes(d.storage.logs.bytes)} hint={`${d.storage.logs.files} archivos`} />
         <Stat label="Conexiones BD" value={String(d.inventory.connections)} />
-        <Stat label="Targets SSH" value={String(d.inventory.targets)} />
+        <Stat label="Targets" value={String(d.inventory.targets)} />
       </View>
     </ScrollView>
   );
@@ -164,7 +181,9 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.lg, paddingBottom: Spacing.xl * 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   disk: { flex: 1, minWidth: '45%', gap: 4, padding: Spacing.md },
-  diskValue: { color: Colors.text, fontSize: 22, fontWeight: '700' },
+  diskLabel: { fontSize: 11, letterSpacing: 0.7, textTransform: 'uppercase' },
+  diskValue: { color: Colors.text, fontSize: 22, fontWeight: '600' },
+  diskUnit: { color: Colors.textMuted, fontSize: 14, fontWeight: '400' },
   bar: { height: 6, borderRadius: 3, backgroundColor: Colors.surfaceRaised, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 3 },
   okRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
@@ -177,7 +196,6 @@ const styles = StyleSheet.create({
   attention: { padding: Spacing.lg, gap: 4, backgroundColor: Colors.surface },
   attentionTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
   attentionJob: { color: Colors.text, fontWeight: '600', fontSize: 15, flexShrink: 1 },
-  attentionKind: { fontWeight: '700', fontSize: 13 },
   upcoming: {
     flexDirection: 'row',
     justifyContent: 'space-between',
